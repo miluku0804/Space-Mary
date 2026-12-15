@@ -454,24 +454,40 @@
     return SYMS[sym].name;
   }
 
-  /* 拉霸：三輪同圖案中獎，停格權重使期望值約 0.99（蘋果 .44＋西瓜 .31＋星星 .14＋777 .10） */
+  /* 拉霸：先抽結果再決定停格（outcome-first），三連機率精準設定：
+     蘋果 12% ×5、西瓜 5% ×10、星星 1% ×50、777 0.5% ×100，未連成 81.5% 減半。
+     display 為未連成時各輪圖案分佈（蘋果常見、777 少見），只影響畫面不影響機率。 */
   var SLOT_SYMS = [
-    { sym: "seven", mult: 100, weight: 0.10 },
-    { sym: "star",  mult: 50,  weight: 0.14 },
-    { sym: "melon", mult: 10,  weight: 0.315 },
-    { sym: "apple", mult: 5,   weight: 0.445 }
+    { sym: "seven", mult: 100, triple: 0.005, display: 0.10 },
+    { sym: "star",  mult: 50,  triple: 0.01,  display: 0.15 },
+    { sym: "melon", mult: 10,  triple: 0.05,  display: 0.30 },
+    { sym: "apple", mult: 5,   triple: 0.12,  display: 0.45 }
   ];
   function slotMult(sym) {
     for (var i = 0; i < SLOT_SYMS.length; i++) if (SLOT_SYMS[i].sym === sym) return SLOT_SYMS[i].mult;
     return 0;
   }
-  function drawReel() {
-    var r = Math.random(), acc = 0;
-    for (var i = 0; i < SLOT_SYMS.length; i++) {
-      acc += SLOT_SYMS[i].weight;
+  function drawDisplaySym(exclude) {
+    var total = 0, i;
+    for (i = 0; i < SLOT_SYMS.length; i++) if (SLOT_SYMS[i].sym !== exclude) total += SLOT_SYMS[i].display;
+    var r = Math.random() * total, acc = 0;
+    for (i = 0; i < SLOT_SYMS.length; i++) {
+      if (SLOT_SYMS[i].sym === exclude) continue;
+      acc += SLOT_SYMS[i].display;
       if (r < acc) return SLOT_SYMS[i].sym;
     }
-    return "apple";
+    return exclude === "apple" ? "melon" : "apple";
+  }
+  function drawSlotResults() {
+    var r = Math.random(), acc = 0, i;
+    for (i = 0; i < SLOT_SYMS.length; i++) {
+      acc += SLOT_SYMS[i].triple;
+      if (r < acc) return [SLOT_SYMS[i].sym, SLOT_SYMS[i].sym, SLOT_SYMS[i].sym];
+    }
+    /* 未連成：自然分佈產生三輪，若湊成三連則第三輪重抽成不同圖案（保留兩同 near-miss） */
+    var res = [drawDisplaySym(null), drawDisplaySym(null), drawDisplaySym(null)];
+    if (res[0] === res[1] && res[1] === res[2]) res[2] = drawDisplaySym(res[0]);
+    return res;
   }
 
   /* ---------------- 狀態 ---------------- */
@@ -991,7 +1007,7 @@
     ensureAudio();
     slotBusy = true;
     slotCount++;
-    var results = forcedSlot ? forcedSlot.slice(0, 3) : [drawReel(), drawReel(), drawReel()];
+    var results = forcedSlot ? forcedSlot.slice(0, 3) : drawSlotResults();
     forcedSlot = null;
     $("slotPanel").classList.remove("win-flash");
     reelEls.forEach(function (el) { el.classList.remove("win-reel", "stopped"); el.classList.add("spinning"); });
@@ -1141,8 +1157,8 @@
     slotEV: function (trials) {
       var total = 0;
       for (var i = 0; i < trials; i++) {
-        var a = drawReel(), b = drawReel(), c = drawReel();
-        if (a === b && b === c) total += slotMult(a);
+        var res = drawSlotResults();
+        if (res[0] === res[1] && res[1] === res[2]) total += slotMult(res[0]);
       }
       return total / trials;
     }
