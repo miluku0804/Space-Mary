@@ -1,0 +1,10 @@
+{
+  "name": "小瑪莉 SPACE MARY",
+  "short_name": "小瑪莉",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#12082e",
+  "theme_color": "#12082e",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
