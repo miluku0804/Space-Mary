@@ -299,16 +299,59 @@
   }
   .broke-panel.open { display: flex; }
   .broke-card {
-    width: min(92%, 340px); padding: 26px 20px 22px; border-radius: 18px; text-align: center;
+    width: min(94%, 360px); max-height: 100%; padding: 18px 16px 16px;
+    border-radius: 18px; text-align: center;
+    display: flex; flex-direction: column;
     background: linear-gradient(180deg, #2b1065, #12082e);
     border: 2.5px solid #f43f5e; box-shadow: 0 0 36px rgba(244,63,94,.55), 0 16px 38px rgba(0,0,0,.75);
   }
   .broke-title {
-    font-size: 31px; font-weight: 900; letter-spacing: 2px; line-height: 1.3; color: #fda4af;
+    font-size: 28px; font-weight: 900; letter-spacing: 2px; line-height: 1.25; color: #fda4af; flex: none;
     text-shadow: 0 0 16px rgba(244,63,94,.8), 0 3px 6px #000;
   }
-  .broke-sub { margin: 8px 0 18px; font-size: 14px; font-weight: 700; color: #c7d2fe; }
+  .broke-sub { margin: 6px 0 10px; font-size: 13.5px; font-weight: 700; color: #c7d2fe; flex: none; }
+  /* ---------- 雲端排行榜（輸光面板內） ---------- */
+  .lb-box {
+    flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+    margin-bottom: 12px; padding: 10px 10px 8px; border-radius: 12px;
+    background: rgba(3,6,24,.72); border: 1.5px solid rgba(34,211,238,.55);
+    box-shadow: inset 0 0 14px rgba(34,211,238,.12);
+  }
+  .lb-title { font-size: 16px; font-weight: 900; letter-spacing: 2px; color: #67e8f9;
+    text-shadow: 0 0 10px rgba(103,232,249,.8); flex: none; }
+  .lb-peak { margin: 3px 0 7px; font-size: 15px; font-weight: 800; color: #fde047;
+    text-shadow: 0 0 8px rgba(253,224,71,.55); flex: none; }
+  .lb-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .lb-row {
+    display: grid; grid-template-columns: 34px 1fr auto auto; gap: 6px; align-items: baseline;
+    padding: 3px 2px; font-size: 13.5px; font-weight: 700; color: #e0f2fe;
+    border-bottom: 1px solid rgba(103,232,249,.14); text-align: left;
+  }
+  .lb-row:last-child { border-bottom: none; }
+  .lb-rank { color: #f0abfc; font-weight: 900; text-align: right; }
+  .lb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb-date { font-size: 11.5px; color: #94a3b8; font-weight: 600; }
+  .lb-score { color: #fde047; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .lb-empty { padding: 14px 4px; font-size: 13.5px; font-weight: 700; color: #a5b4fc; }
+  .lb-status { min-height: 20px; margin-top: 6px; font-size: 13px; font-weight: 800; color: #fde68a; flex: none; }
+  .lb-form { display: flex; gap: 6px; margin-top: 6px; flex: none; }
+  .lb-form[hidden] { display: none; }
+  #lbName {
+    flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 6px 10px; border-radius: 10px;
+    border: 1.5px solid #22d3ee; background: rgba(8,47,73,.65); color: #ecfeff;
+    font-size: 16px; font-weight: 700; outline: none;
+    user-select: text; -webkit-user-select: text;
+  }
+  #lbName::placeholder { color: #7dd3fc; opacity: .75; }
+  #lbSubmit {
+    flex: none; min-height: 44px; padding: 6px 14px; border-radius: 10px;
+    border: 2px solid #f0abfc; background: linear-gradient(180deg, #a21caf, #701a75);
+    color: #fdf4ff; font-size: 15px; font-weight: 900;
+    box-shadow: 0 0 14px rgba(217,70,239,.5);
+  }
+  #lbSubmit:disabled { opacity: .45; }
   #refillBtn {
+    flex: none;
     width: 100%; min-height: 58px; border-radius: 999px; border: 2.5px solid #fef08a;
     background: radial-gradient(circle at 50% 28%, #fde047, #d97706 85%);
     color: #451a03; font-size: 19px; font-weight: 900; letter-spacing: 1px;
@@ -386,6 +429,16 @@
     <div class="broke-card">
       <div class="broke-title">輸光了！<br>重新開始</div>
       <div class="broke-sub">CREDIT 已歸零，按下按鈕補 1000 分再戰</div>
+      <div class="lb-box" id="lbBox">
+        <div class="lb-title">🏆 雲端排行榜</div>
+        <div class="lb-peak" id="lbPeak">本輪最高 0 分</div>
+        <div class="lb-list" id="lbList"><div class="lb-empty">排行榜載入中…</div></div>
+        <div class="lb-status" id="lbStatus"></div>
+        <div class="lb-form" id="lbForm" hidden>
+          <input id="lbName" type="text" maxlength="12" placeholder="輸入名稱" autocomplete="off" enterkeyhint="done" aria-label="排行榜名稱" />
+          <button id="lbSubmit" type="button">送出成績</button>
+        </div>
+      </div>
       <button id="refillBtn" type="button">重新開始 +1000</button>
     </div>
   </div>
@@ -492,29 +545,41 @@
 
   /* ---------------- 狀態 ---------------- */
   var credit = 1000, high = 1000, win = 0, unit = 1;
+  var peakCredit = 1000; /* 本輪最高 CREDIT（排行榜結算用） */
   var bets = {}; BET_ORDER.forEach(function (s) { bets[s] = 0; });
   var spinning = false, collecting = false, slotOpen = false, slotBusy = false;
   var autoOn = false, soundOn = true, musicOn = true;
   var freeRemaining = 0, grantedTotal = 0, inChain = false;
   var slotCount = 0, currentPos = 0;
   var brokeShown = false;
+  var lbBoard = null, lbScore = 0, lbSubmitted = false, lbSubmitting = false, lbRoundId = 0;
   var forcedOutcome = null, forcedSlot = null;
   var timers = [];
 
   /* ---------------- 持久化（正式版） ---------------- */
   var SAVE_KEY = "space-mary-save-v1";
+  var PEAK_KEY = "space_mary_peak_credit";
+  function persistPeak() {
+    try { localStorage.setItem(PEAK_KEY, String(peakCredit)); } catch (e) {}
+  }
+  /* CREDIT 變動時更新本輪最高（收分入 CREDIT 也走 refresh，故一併涵蓋） */
+  function updatePeak() {
+    if (credit > peakCredit) { peakCredit = credit; persistPeak(); }
+  }
   function saveState() {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         credit: credit, high: high, win: win, slotCount: slotCount,
-        bets: bets, unit: unit, musicOn: musicOn, soundOn: soundOn
+        bets: bets, unit: unit, musicOn: musicOn, soundOn: soundOn,
+        peakCredit: peakCredit
       }));
+      persistPeak();
     } catch (e) {}
   }
   (function loadState() {
     try {
       var raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return;
+      if (!raw) { peakCredit = credit; return; } /* 新玩家：本輪最高 = 當下 CREDIT */
       var s = JSON.parse(raw);
       function num(v, d) { v = Math.floor(Number(v)); return (isFinite(v) && v >= 0) ? v : d; }
       credit = num(s.credit, 1000);
@@ -522,6 +587,15 @@
       win = num(s.win, 0);
       slotCount = Math.min(3, num(s.slotCount, 0));
       if (s.bets) BET_ORDER.forEach(function (k) { bets[k] = Math.min(99, num(s.bets[k], 0)); });
+      /* 本輪最高：優先專用 key，其次存檔欄位；舊存檔皆無時以目前 CREDIT 初始化 */
+      var storedPeak = Math.floor(Number(localStorage.getItem(PEAK_KEY)));
+      if (isFinite(storedPeak) && storedPeak >= 0 && localStorage.getItem(PEAK_KEY) !== null) {
+        peakCredit = Math.max(storedPeak, credit);
+      } else if (isFinite(Math.floor(Number(s.peakCredit))) && s.peakCredit != null && Math.floor(Number(s.peakCredit)) >= 0) {
+        peakCredit = Math.max(Math.floor(Number(s.peakCredit)), credit);
+      } else {
+        peakCredit = credit;
+      }
       unit = (s.unit === 10) ? 10 : 1;
       if (typeof s.musicOn === "boolean") musicOn = s.musicOn;
       if (typeof s.soundOn === "boolean") soundOn = s.soundOn;
@@ -749,6 +823,7 @@
 
   /* ---------------- 畫面更新 ---------------- */
   function refresh() {
+    updatePeak();
     /* 穩定狀態才存檔：跑燈/收分/連跑/拉霸轉動中不存，避免存到中途狀態 */
     if (!spinning && !collecting && !slotBusy && !inChain && freeRemaining === 0) saveState();
     $("creditVal").textContent = fmt(credit);
@@ -801,9 +876,137 @@
       autoBtn.classList.remove("auto-on");
       autoBtn.querySelector(".en").textContent = "AUTO SPIN";
       autoBtn.querySelector(".zh").textContent = "自動";
+      openLeaderboard(); /* 以本輪最高 CREDIT 結算雲端排行榜 */
     } else if (!isBroke) {
       brokeShown = false;
     }
+  }
+
+  /* ---------------- 雲端排行榜（精簡嵌入版，邏輯同 leaderboard/client-snippet.js） ---------------- */
+  var LB_API_BASE = "https://gamebox-leaderboard.miluku0804.workers.dev";
+  var LB_GAME = "mary";
+  var LB_NAME_KEY = "gamebox_player_name";
+  function lbFetchWithTimeout(url, init) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 5000) : null;
+    var finalInit = init || {};
+    if (ctrl) finalInit.signal = ctrl.signal;
+    return fetch(url, finalInit).then(function (r) {
+      if (timer) clearTimeout(timer);
+      return r;
+    }, function (e) {
+      if (timer) clearTimeout(timer);
+      throw e;
+    });
+  }
+  function lbFetchBoard() {
+    return lbFetchWithTimeout(LB_API_BASE + "/api/leaderboard?game=mary")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) { return data && data.ok ? data.leaderboard : null; })
+      .catch(function () { return null; });
+  }
+  /* 是否進前十（與後端同規則：榜未滿可進；滿榜需嚴格高於第 10 名） */
+  function lbQualifies(score, board) {
+    if (!board || board.length < 10) return true;
+    return score > board[9].score;
+  }
+  function lbSubmitScore(name, score) {
+    return lbFetchWithTimeout(LB_API_BASE + "/api/leaderboard", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ game: LB_GAME, name: name, score: score })
+    })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (data) {
+        if (!data || !data.ok) return null;
+        try { localStorage.setItem(LB_NAME_KEY, String(name).trim()); } catch (e) {}
+        return data;
+      })
+      .catch(function () { return null; });
+  }
+  function lbEscapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function lbRenderList(board) {
+    var el = $("lbList");
+    if (!board) {
+      el.innerHTML = '<div class="lb-empty">排行榜暫時無法載入</div>';
+      return;
+    }
+    if (!board.length) {
+      el.innerHTML = '<div class="lb-empty">尚無紀錄，來搶第一名！</div>';
+      return;
+    }
+    el.innerHTML = board.map(function (r) {
+      return '<div class="lb-row">' +
+        '<span class="lb-rank">' + lbEscapeHtml(r.rank) + '.</span>' +
+        '<span class="lb-name">' + lbEscapeHtml(r.name) + '</span>' +
+        '<span class="lb-date">' + lbEscapeHtml(r.date) + '</span>' +
+        '<span class="lb-score">' + fmt(Number(r.score) || 0) + '</span>' +
+        '</div>';
+    }).join("");
+  }
+  /* 輸光當下結算：快照本輪最高，抓榜後決定是否顯示名稱輸入。
+     抓不到榜只顯示無法載入，絕不擋重新開始／返回盒子。 */
+  function openLeaderboard() {
+    var round = ++lbRoundId;
+    lbScore = peakCredit;
+    lbBoard = null;
+    lbSubmitted = false;
+    lbSubmitting = false;
+    $("lbPeak").textContent = "本輪最高 " + fmt(lbScore) + " 分";
+    $("lbList").innerHTML = '<div class="lb-empty">排行榜載入中…</div>';
+    $("lbStatus").textContent = "";
+    $("lbForm").hidden = true;
+    $("lbSubmit").disabled = false;
+    try { $("lbName").value = localStorage.getItem(LB_NAME_KEY) || ""; } catch (e) { $("lbName").value = ""; }
+    lbFetchBoard().then(function (board) {
+      if (round !== lbRoundId) return; /* 已重新開始，舊回應作廢 */
+      lbBoard = board;
+      lbRenderList(board);
+      if (!board) {
+        $("lbStatus").textContent = "排行榜暫時無法載入，可直接重新開始";
+        return;
+      }
+      if (lbQualifies(lbScore, board)) {
+        $("lbStatus").textContent = "🎉 進前十了！輸入名稱送出成績";
+        $("lbForm").hidden = false;
+      } else {
+        var tenth = board[9].score;
+        $("lbStatus").textContent = "第 10 名 " + fmt(tenth) + " 分，還差 " + fmt(tenth - lbScore + 1) + " 分才能進榜";
+      }
+    });
+  }
+  function submitLeaderboard() {
+    if (lbSubmitted || lbSubmitting || !lbBoard || !lbQualifies(lbScore, lbBoard)) return;
+    var name = $("lbName").value.trim().slice(0, 12);
+    if (!name) {
+      $("lbStatus").textContent = "請先輸入名稱";
+      $("lbName").focus();
+      return;
+    }
+    var round = lbRoundId;
+    lbSubmitting = true;
+    $("lbSubmit").disabled = true;
+    $("lbStatus").textContent = "送出中…";
+    lbSubmitScore(name, lbScore).then(function (res) {
+      if (round !== lbRoundId) return; /* 已重新開始，不回寫新一輪畫面 */
+      lbSubmitting = false;
+      if (!res) {
+        /* 送分失敗不擋重新開始，可重試或直接放棄 */
+        $("lbSubmit").disabled = false;
+        $("lbStatus").textContent = "送出失敗，可再試一次或直接重新開始";
+        return;
+      }
+      lbSubmitted = true; /* 同一輪只送一次 */
+      if (res.leaderboard) { lbBoard = res.leaderboard; lbRenderList(lbBoard); }
+      $("lbForm").hidden = true;
+      $("lbStatus").textContent = res.qualified
+        ? "🏆 已送出！" + (res.rank ? "目前第 " + res.rank + " 名" : "")
+        : "已送出，可惜未進前十";
+    });
   }
 
   function paintTrail() {
@@ -1127,12 +1330,25 @@
   });
   $("refillBtn").addEventListener("click", function () {
     ensureAudio();
+    /* 未送分就重新開始 = 放棄該輪成績（不自動送）；作廢未回的排行榜請求 */
+    lbRoundId++;
+    lbSubmitted = false;
+    lbSubmitting = false;
     credit += 1000;
+    peakCredit = credit; /* 補分後重置本輪最高（輸光時 credit=0，故為 1000） */
+    persistPeak();
     if (credit > high) high = credit;
     sfx.coin(); buzz(80);
     if (totalBet() > credit) setMsg("重新開始 +1000！押注超過 CREDIT，請先減少押注", true);
     else setMsg("重新開始 +1000，CREDIT 現在 " + fmt(credit) + "，按 START 再戰", true);
     refresh();
+  });
+  $("lbSubmit").addEventListener("click", function () { ensureAudio(); submitLeaderboard(); });
+  ["keydown", "keyup", "keypress"].forEach(function (ev) {
+    $("lbName").addEventListener(ev, function (e) {
+      e.stopPropagation(); /* 輸入名稱不觸發遊戲快捷鍵 */
+      if (ev === "keydown" && e.key === "Enter") { e.preventDefault(); submitLeaderboard(); }
+    });
   });
   $("slotSpin").addEventListener("click", function () { ensureAudio(); spinSlot(); });
   $("slotTake").addEventListener("click", function () { ensureAudio(); if (!slotBusy) takeScore(); });
@@ -1144,7 +1360,7 @@
   /* 試玩驗證用小鉤子（無畫面入口） */
   window.__spaceMary = {
     state: function () {
-      return { credit: credit, win: win, high: high, totalBet: totalBet(), bets: JSON.parse(JSON.stringify(bets)),
+      return { credit: credit, win: win, high: high, peakCredit: peakCredit, lbScore: lbScore, lbSubmitted: lbSubmitted, totalBet: totalBet(), bets: JSON.parse(JSON.stringify(bets)),
                spinning: spinning, autoOn: autoOn, freeRemaining: freeRemaining,
                slotCount: slotCount, slotOpen: slotOpen, slotBusy: slotBusy,
                musicOn: musicOn, soundOn: soundOn, bgmPlaying: !!bgmTimer, bgmExcite: bgmExcite,
