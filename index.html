@@ -508,11 +508,11 @@
   }
 
   /* 拉霸：先抽結果再決定停格（outcome-first），三連機率精準設定：
-     蘋果 12% ×5、西瓜 5% ×10、星星 1% ×50、777 0.5% ×100，未連成 81.5% 減半。
+     蘋果 12% ×5、西瓜 5% ×10、星星 1.5% ×50、777 0.8% ×100，未連成 80.7% 減半。
      display 為未連成時各輪圖案分佈（蘋果常見、777 少見），只影響畫面不影響機率。 */
   var SLOT_SYMS = [
-    { sym: "seven", mult: 100, triple: 0.005, display: 0.10 },
-    { sym: "star",  mult: 50,  triple: 0.01,  display: 0.15 },
+    { sym: "seven", mult: 100, triple: 0.008, display: 0.10 },
+    { sym: "star",  mult: 50,  triple: 0.015, display: 0.15 },
     { sym: "melon", mult: 10,  triple: 0.05,  display: 0.30 },
     { sym: "apple", mult: 5,   triple: 0.12,  display: 0.45 }
   ];
