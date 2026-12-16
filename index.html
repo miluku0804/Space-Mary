@@ -507,8 +507,9 @@
     return SYMS[sym].name;
   }
 
-  /* 拉霸：先抽結果再決定停格（outcome-first），三連機率精準設定：
-     蘋果 12% ×5、西瓜 5% ×10、星星 1.5% ×50、777 0.8% ×100，未連成 80.7% 減半。
+  /* 拉霸：先抽結果再決定停格（outcome-first），基礎三連機率：
+     蘋果 12% ×5、西瓜 5% ×10、星星 1.5% ×50、777 0.8% ×100，未連成減半。
+     實際連成率再乘機率係數（依累積遊玩時間衰減＋持有分數，見 slotRateFactor）。
      display 為未連成時各輪圖案分佈（蘋果常見、777 少見），只影響畫面不影響機率。 */
   var SLOT_SYMS = [
     { sym: "seven", mult: 100, triple: 0.008, display: 0.10 },
@@ -531,10 +532,11 @@
     }
     return exclude === "apple" ? "melon" : "apple";
   }
-  function drawSlotResults() {
+  function drawSlotResults(factor) {
+    if (typeof factor !== "number" || !isFinite(factor)) factor = slotRateFactor();
     var r = Math.random(), acc = 0, i;
     for (i = 0; i < SLOT_SYMS.length; i++) {
-      acc += SLOT_SYMS[i].triple;
+      acc += SLOT_SYMS[i].triple * factor;
       if (r < acc) return [SLOT_SYMS[i].sym, SLOT_SYMS[i].sym, SLOT_SYMS[i].sym];
     }
     /* 未連成：自然分佈產生三輪，若湊成三連則第三輪重抽成不同圖案（保留兩同 near-miss） */
@@ -551,6 +553,7 @@
   var autoOn = false, soundOn = true, musicOn = true;
   var freeRemaining = 0, grantedTotal = 0, inChain = false;
   var slotCount = 0, currentPos = 0;
+  var playSeconds = 0; /* 本輪累積實際遊玩秒數（拉霸機率衰減用） */
   var brokeShown = false;
   var lbBoard = null, lbScore = 0, lbSubmitted = false, lbSubmitting = false, lbRoundId = 0;
   var forcedOutcome = null, forcedSlot = null;
@@ -601,6 +604,71 @@
       if (typeof s.soundOn === "boolean") soundOn = s.soundOn;
     } catch (e) {}
   })();
+
+  /* ---------------- 拉霸機率係數（隱藏機制，如真機台吃分） ----------------
+     時間係數依累積實際遊玩時間衰減：0–10 分 1.0、10–20 分線性降至 0.6、
+     20–30 分線性降至 0.1、30 分後 0.1 封底。分數係數：CREDIT+WIN > 10000 時 ×0.8。
+     累積秒數存 localStorage，關閉再開不重置；離開超過 2 小時或輸光重新開始才重置。 */
+  var PLAY_SEC_KEY = "space_mary_play_seconds";
+  var PLAY_SEEN_KEY = "space_mary_play_last_seen";
+  var PLAY_RESET_AWAY_MS = 2 * 60 * 60 * 1000;
+  function slotTimeFactor(seconds) {
+    var m = Math.max(0, Number(seconds) || 0) / 60;
+    if (m <= 10) return 1;
+    if (m <= 20) return 1 - 0.4 * (m - 10) / 10;
+    if (m <= 30) return 0.6 - 0.5 * (m - 20) / 10;
+    return 0.1;
+  }
+  function slotScoreFactor(total) { return total > 10000 ? 0.8 : 1; }
+  function slotRateFactor() {
+    return slotTimeFactor(playSeconds) * slotScoreFactor(credit + win);
+  }
+  function persistPlayTime() {
+    try {
+      localStorage.setItem(PLAY_SEC_KEY, String(Math.floor(playSeconds)));
+      localStorage.setItem(PLAY_SEEN_KEY, String(Date.now()));
+    } catch (e) {}
+  }
+  function resetPlayTime() {
+    playSeconds = 0;
+    playLastTick = document.hidden ? null : Date.now();
+    persistPlayTime();
+  }
+  var playLastTick = null;
+  (function loadPlayTime() {
+    try {
+      var sec = Number(localStorage.getItem(PLAY_SEC_KEY));
+      var seen = Number(localStorage.getItem(PLAY_SEEN_KEY));
+      playSeconds = (isFinite(sec) && sec > 0) ? sec : 0;
+      if (isFinite(seen) && seen > 0 && Date.now() - seen > PLAY_RESET_AWAY_MS) playSeconds = 0;
+    } catch (e) { playSeconds = 0; }
+    playLastTick = document.hidden ? null : Date.now();
+    persistPlayTime();
+  })();
+  /* 每 5 秒結算一次可見時間（單次上限 6 秒，裝置睡眠/計時器被節流不灌水） */
+  function settlePlayTime() {
+    if (playLastTick === null) return;
+    var now = Date.now();
+    var elapsed = (now - playLastTick) / 1000;
+    if (elapsed > 0) playSeconds += Math.min(elapsed, 6);
+    playLastTick = now;
+    persistPlayTime();
+  }
+  setInterval(function () { if (!document.hidden) settlePlayTime(); }, 5000);
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      settlePlayTime();
+      playLastTick = null;
+      persistPlayTime();
+    } else {
+      var seen = 0;
+      try { seen = Number(localStorage.getItem(PLAY_SEEN_KEY)); } catch (e) {}
+      if (isFinite(seen) && seen > 0 && Date.now() - seen > PLAY_RESET_AWAY_MS) playSeconds = 0;
+      playLastTick = Date.now();
+      persistPlayTime();
+    }
+  });
+  window.addEventListener("pagehide", function () { settlePlayTime(); persistPlayTime(); });
 
   function $(id) { return document.getElementById(id); }
   var board = $("board"), msg = $("msg");
@@ -1325,6 +1393,7 @@
     refresh();
   });
   $("btnHome").addEventListener("click", function () {
+    settlePlayTime();
     saveState();
     location.href = "https://miluku0804.github.io/";
   });
@@ -1335,6 +1404,7 @@
     lbSubmitted = false;
     lbSubmitting = false;
     credit += 1000;
+    resetPlayTime(); /* 輸光重新開始：遊玩時間歸零，拉霸機率回到全盛 */
     peakCredit = credit; /* 補分後重置本輪最高（輸光時 credit=0，故為 1000） */
     persistPeak();
     if (credit > high) high = credit;
@@ -1363,6 +1433,7 @@
       return { credit: credit, win: win, high: high, peakCredit: peakCredit, lbScore: lbScore, lbSubmitted: lbSubmitted, totalBet: totalBet(), bets: JSON.parse(JSON.stringify(bets)),
                spinning: spinning, autoOn: autoOn, freeRemaining: freeRemaining,
                slotCount: slotCount, slotOpen: slotOpen, slotBusy: slotBusy,
+               playSeconds: playSeconds, slotFactor: slotRateFactor(),
                musicOn: musicOn, soundOn: soundOn, bgmPlaying: !!bgmTimer, bgmExcite: bgmExcite,
                brokeOpen: $("brokePanel").classList.contains("open"), currentPos: currentPos };
     },
@@ -1370,11 +1441,14 @@
     forceSlot: function (arr) { forcedSlot = arr; },
     setCredit: function (n) { credit = n; refresh(); },
     setWin: function (n) { win = n; refresh(); },
-    slotEV: function (trials) {
+    setPlaySeconds: function (n) { playSeconds = Math.max(0, Number(n) || 0); persistPlayTime(); },
+    slotTimeFactor: slotTimeFactor,
+    slotScoreFactor: slotScoreFactor,
+    slotEV: function (trials, factor) {
       var total = 0;
       for (var i = 0; i < trials; i++) {
-        var res = drawSlotResults();
-        if (res[0] === res[1] && res[1] === res[2]) total += slotMult(res[0]);
+        var res = drawSlotResults(factor);
+        total += (res[0] === res[1] && res[1] === res[2]) ? slotMult(res[0]) : 0.5;
       }
       return total / trials;
     }
