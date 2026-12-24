@@ -428,7 +428,7 @@
   <div class="board" id="board">
     <div class="center">
       <div class="displays">
-        <div class="disp-label" id="topLabel">最高紀錄 BEST</div>
+        <div class="disp-label" id="topLabel">本輪最高 BEST</div>
         <div class="led top" id="topValue">1000</div>
         <div class="disp-label">WIN METER 得分</div>
         <div class="led win" id="winValue">0</div>
@@ -1025,8 +1025,8 @@
       $("topLabel").textContent = "FREE SPIN 免費連跑剩餘";
       $("topValue").textContent = freeRemaining;
     } else {
-      $("topLabel").textContent = "最高紀錄 BEST";
-      $("topValue").textContent = fmt(high);
+      $("topLabel").textContent = "本輪最高 BEST";
+      $("topValue").textContent = fmt(peakCredit);
     }
     BET_ORDER.forEach(function (s) {
       badges[s].textContent = bets[s];
