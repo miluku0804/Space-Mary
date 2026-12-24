@@ -138,6 +138,25 @@
     text-shadow: 0 1px 2px #000;
   }
   .msg.win-msg { color: #fde047; border-color: #facc15; }
+  .msg { height: 27px; white-space: nowrap; overflow: hidden; }
+  .msg .marquee-track {
+    display: inline-block; white-space: nowrap; padding-left: 100%;
+    will-change: transform;
+  }
+  @keyframes marqueeSteps {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+  }
+  /* ---------- 超級小瑪莉：只換外框彩虹＋標題五字，色調不變 ---------- */
+  .super-mode .board {
+    border: 2px solid transparent;
+    background:
+      radial-gradient(90% 60% at 50% 0%, rgba(124,58,237,.35), transparent 60%) padding-box,
+      linear-gradient(180deg, #0b1030, #070b24) padding-box,
+      linear-gradient(90deg,#ff004c,#ff8a00,#ffee00,#00e676,#00b0ff,#7c4dff,#ff00e5,#ff004c) border-box;
+    box-shadow: 0 0 14px rgba(255,0,229,.30), 0 0 10px rgba(0,176,255,.30), inset 0 0 18px rgba(34,211,238,.18);
+  }
+  .super-mode .game-title { font-size: clamp(27px, 8.2vw, 38px); letter-spacing: 1px; }
 
   /* ---------- 押注列 ---------- */
   .bet-row {
@@ -215,6 +234,11 @@
   .mini-btn.on { border-color: #22d3ee; color: #a5f3fc; }
   #btnHome { border-color: #22d3ee; color: #a5f3fc;
     background: linear-gradient(180deg, #155e75, #0e3a4d); }
+  #btnCash {
+    flex: 1 1 auto; min-width: 74px; margin-left: 2px;
+    border-color: #facc15; color: #fde68a;
+    background: linear-gradient(180deg, #713f12, #451a03);
+  }
   .mini-btn:disabled { opacity: .4; }
 
   /* ---------- 拉霸面板 ---------- */
@@ -360,6 +384,35 @@
   }
   @keyframes pulseBtn { from { transform: scale(1); } to { transform: scale(1.045); } }
 
+  /* ---------- 收錢回家確認面板 ---------- */
+  .confirm-panel {
+    position: absolute; inset: 0; z-index: 26; display: none;
+    align-items: center; justify-content: center; padding: 20px;
+    background: rgba(2,4,16,.72);
+  }
+  .confirm-panel.open { display: flex; }
+  .confirm-card {
+    width: min(94%, 340px); padding: 20px 16px 16px; border-radius: 18px; text-align: center;
+    background: linear-gradient(180deg, #2b1065, #12082e);
+    border: 2.5px solid #facc15; box-shadow: 0 0 32px rgba(250,204,21,.45), 0 16px 38px rgba(0,0,0,.75);
+  }
+  .confirm-title { font-size: 24px; font-weight: 900; letter-spacing: 2px; color: #fde047;
+    text-shadow: 0 0 14px rgba(253,224,71,.7), 0 3px 6px #000; }
+  .confirm-sub { margin: 10px 0 16px; font-size: 14px; font-weight: 700; color: #e0e7ff; line-height: 1.6; }
+  .confirm-sub b { color: #fde047; }
+  .confirm-btns { display: flex; gap: 10px; }
+  .confirm-btns button { flex: 1; min-height: 52px; border-radius: 12px; font-size: 16px; font-weight: 900; }
+  #cashConfirmYes {
+    border: 2.5px solid #fef08a; color: #451a03;
+    background: radial-gradient(circle at 50% 28%, #fde047, #d97706 85%);
+    box-shadow: 0 4px 0 #92400e;
+  }
+  #cashConfirmNo {
+    border: 2px solid #64748b; color: #e2e8f0;
+    background: linear-gradient(180deg, #475569, #334155);
+    box-shadow: 0 4px 0 #1e293b;
+  }
+
   @media (max-height: 700px) {
     .bet-btn { height: 48px; }
     .func-btn { min-height: 48px; }
@@ -381,7 +434,7 @@
         <div class="led win" id="winValue">0</div>
       </div>
       <div class="title-zone">
-        <div class="game-title">小瑪莉<small>SPACE MARY</small></div>
+        <div class="game-title" id="gameTitle">小瑪莉<small>SPACE MARY</small></div>
       </div>
       <div class="msg" id="msg">PRESS START TO SPIN</div>
     </div>
@@ -404,8 +457,7 @@
     <span class="stat">BET<b id="betVal">0</b></span>
     <span class="spacer"></span>
     <button class="mini-btn" id="btnClear" type="button">清除</button>
-    <button class="mini-btn" id="btnMusic" type="button">音樂開</button>
-    <button class="mini-btn" id="btnSound" type="button">音效開</button>
+    <button class="mini-btn" id="btnCash" type="button">收錢回家</button>
     <button class="mini-btn" id="btnHome" type="button">🏠 返回盒子</button>
   </div>
 
@@ -427,8 +479,8 @@
 
   <div class="broke-panel" id="brokePanel" role="alertdialog" aria-label="輸光了">
     <div class="broke-card">
-      <div class="broke-title">輸光了！<br>重新開始</div>
-      <div class="broke-sub">CREDIT 已歸零，按下按鈕補 1000 分再戰</div>
+      <div class="broke-title" id="brokeTitle">輸光了！<br>重新開始</div>
+      <div class="broke-sub" id="brokeSub">CREDIT 已歸零，按下按鈕補 1000 分再戰</div>
       <div class="lb-box" id="lbBox">
         <div class="lb-title">🏆 雲端排行榜</div>
         <div class="lb-peak" id="lbPeak">本輪最高 0 分</div>
@@ -440,6 +492,17 @@
         </div>
       </div>
       <button id="refillBtn" type="button">重新開始 +1000</button>
+    </div>
+  </div>
+
+  <div class="confirm-panel" id="cashConfirmPanel" role="alertdialog" aria-label="收錢回家確認">
+    <div class="confirm-card">
+      <div class="confirm-title">收錢回家？</div>
+      <div class="confirm-sub" id="cashConfirmText"></div>
+      <div class="confirm-btns">
+        <button id="cashConfirmNo" type="button">繼續玩</button>
+        <button id="cashConfirmYes" type="button">確定收錢</button>
+      </div>
     </div>
   </div>
 </div>
@@ -467,6 +530,25 @@
     ["melon", .046], ["star", .0307], ["seven", .0184], ["bar", .0092],
     ["lucky", .016], ["alien", .0824]
   ];
+
+  /* 超級狀態：圖案與 LUCKY 權重等比例縮小、外星人提高，整體回收率 96.6% → 92%（倍率表不變） */
+  var SUPER_WEIGHT_SCALE = 0.95425;
+  var WEIGHTS_SUPER = WEIGHTS.map(function (w) {
+    return [w[0], w[0] === "alien" ? 0 : w[1] * SUPER_WEIGHT_SCALE];
+  });
+  (function () {
+    var rest = 0;
+    WEIGHTS_SUPER.forEach(function (w) { rest += w[1]; });
+    WEIGHTS_SUPER.forEach(function (w) { if (w[0] === "alien") w[1] = 1 - rest; });
+  })();
+  function mainRTP(superMode) {
+    var ws = superMode ? WEIGHTS_SUPER : WEIGHTS, direct = 0, lucky = 0;
+    ws.forEach(function (w) {
+      if (w[0] === "lucky") lucky = w[1];
+      else if (w[0] !== "alien") direct += w[1] * SYMS[w[0]].mult;
+    });
+    return (direct / BET_ORDER.length) / (1 - 3 * lucky); /* 每圖案直接EV約0.92；LUCKY免費連跑3次期望鏈 */
+  }
 
   /* 外圈 26 格（順時針，左上起）：蘋果6 櫻桃4 橘子3 西瓜3 鈴鐺2 星星2 777×1 BAR×1 LUCKY×1 外星人3 */
   var CELLS = [
@@ -550,7 +632,11 @@
   var peakCredit = 1000; /* 本輪最高 CREDIT（排行榜結算用） */
   var bets = {}; BET_ORDER.forEach(function (s) { bets[s] = 0; });
   var spinning = false, collecting = false, slotOpen = false, slotBusy = false;
-  var autoOn = false, soundOn = true, musicOn = true;
+  var autoOn = false, soundOn = true, musicOn = true; /* 音樂音效常開，無開關 */
+  var superMode = false, marqueeOn = false, autoSeq = 0;
+  var settleKind = "broke", settlementOpen = false, confirmOpen = false;
+  var SUPER_THRESHOLD = 30000;
+  function betCap() { return superMode ? 999 : 99; }
   var freeRemaining = 0, grantedTotal = 0, inChain = false;
   var slotCount = 0, currentPos = 0;
   var playSeconds = 0; /* 本輪累積實際遊玩秒數（拉霸機率衰減用） */
@@ -573,7 +659,7 @@
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         credit: credit, high: high, win: win, slotCount: slotCount,
-        bets: bets, unit: unit, musicOn: musicOn, soundOn: soundOn,
+        bets: bets, unit: unit, superMode: superMode,
         peakCredit: peakCredit
       }));
       persistPeak();
@@ -589,7 +675,8 @@
       high = Math.max(num(s.high, 1000), credit);
       win = num(s.win, 0);
       slotCount = Math.min(3, num(s.slotCount, 0));
-      if (s.bets) BET_ORDER.forEach(function (k) { bets[k] = Math.min(99, num(s.bets[k], 0)); });
+      superMode = s.superMode === true || credit > SUPER_THRESHOLD;
+      if (s.bets) BET_ORDER.forEach(function (k) { bets[k] = Math.min(superMode ? 999 : 99, num(s.bets[k], 0)); });
       /* 本輪最高：優先專用 key，其次存檔欄位；舊存檔皆無時以目前 CREDIT 初始化 */
       var storedPeak = Math.floor(Number(localStorage.getItem(PEAK_KEY)));
       if (isFinite(storedPeak) && storedPeak >= 0 && localStorage.getItem(PEAK_KEY) !== null) {
@@ -599,9 +686,7 @@
       } else {
         peakCredit = credit;
       }
-      unit = (s.unit === 10) ? 10 : 1;
-      if (typeof s.musicOn === "boolean") musicOn = s.musicOn;
-      if (typeof s.soundOn === "boolean") soundOn = s.soundOn;
+      unit = (s.unit === 100 && superMode) ? 100 : (s.unit === 10 || s.unit === 100) ? 10 : 1;
     } catch (e) {}
   })();
 
@@ -621,6 +706,7 @@
   }
   function slotScoreFactor(total) { return total > 10000 ? 0.8 : 1; }
   function slotRateFactor() {
+    if (superMode) return 0.08; /* 超級狀態拉霸機率鎖最低 */
     return slotTimeFactor(playSeconds) * slotScoreFactor(credit + win);
   }
   function persistPlayTime() {
@@ -676,15 +762,34 @@
   function totalBet() { var t = 0; BET_ORDER.forEach(function (s) { t += bets[s]; }); return t; }
   function fmt(n) { return n.toLocaleString("en-US"); }
   function setMsg(text, isWin) {
+    marqueeOn = false;
     msg.textContent = text;
     msg.className = "msg" + (isWin ? " win-msg" : "");
+  }
+  var MARQUEE_TEXT = "★ 恭喜進入超級小瑪莉！押注開放 ×100・上限 999，祝好運！★";
+  function startSuperMarquee() {
+    marqueeOn = true;
+    msg.className = "msg win-msg";
+    msg.innerHTML = '<span class="marquee-track"></span>';
+    var track = msg.firstChild;
+    track.textContent = MARQUEE_TEXT;
+    /* 逐字跳動：每 0.5 秒往左跳一個字寬，格間靜止（steps 跳格） */
+    var textW = track.scrollWidth - msg.clientWidth; /* 扣掉 padding-left:100% */
+    var charW = textW / MARQUEE_TEXT.length;
+    var steps = Math.max(1, Math.ceil((msg.clientWidth + textW) / charW));
+    track.style.animation = "marqueeSteps " + (steps * 0.5) + "s steps(" + steps + ") infinite";
+    track.style.animationDelay = "-4s"; /* 一出現前幾字已進入畫面 */
+  }
+  function stopMarquee(nextMsg, isWin) {
+    if (!marqueeOn) return false;
+    setMsg(nextMsg || "押注保留中，按 START 再跑一把", isWin);
+    return true;
   }
   function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
   /* ---------------- 音效與背景音樂（Web Audio 合成） ---------------- */
   var AC = null, musicGain = null;
   function ensureAudio() {
-    if (!soundOn && !musicOn) return;
     try {
       if (!AC) {
         AC = new (window.AudioContext || window.webkitAudioContext)();
@@ -697,10 +802,10 @@
   }
   document.addEventListener("pointerdown", function () {
     ensureAudio();
-    if (musicOn) startBgm();
+    startBgm();
   }, { passive: true });
   function tone(freq, dur, type, vol, delay) {
-    if (!soundOn || !AC) return;
+    if (!AC) return;
     try {
       var t0 = AC.currentTime + (delay || 0);
       var o = AC.createOscillator(), g = AC.createGain();
@@ -775,31 +880,46 @@
     o.connect(g); g.connect(musicGain);
     o.start(t0); o.stop(t0 + 0.14);
   }
+  /* 超級狀態慶典 BGM：更快、更熱鬧的晶片風（G–D–Em–C） */
+  var SUPER_BGM_CHORDS = [
+    { bass: 43, arp: [71, 74, 79, 83] },
+    { bass: 38, arp: [66, 69, 74, 78] },
+    { bass: 40, arp: [64, 67, 71, 76] },
+    { bass: 36, arp: [60, 64, 67, 72] }
+  ];
+  var SUPER_BGM_MELODY = [
+    [79, 83, 86, 83, 88, 86, 83, 79],
+    [81, 86, 81, 78, 81, 86, 90, 86],
+    [88, 84, 79, 84, 88, 91, 88, 84],
+    [84, 79, 76, 79, 84, 88, 86, 83]
+  ];
+  function bgmTempo() { return superMode ? 152 : 132; }
+  function bgmStepDur() { return 60 / bgmTempo() / 2 / (bgmExcite ? 1.12 : 1); }
   function bgmScheduleStep(step, t0) {
     var bar = Math.floor(step / 8) % 4, pos = step % 8;
-    var chord = BGM_CHORDS[bar];
-    var stepDur = 60 / 132 / 2 / (bgmExcite ? 1.12 : 1);
-    var mel = BGM_MELODY[bar][pos];
+    var chord = (superMode ? SUPER_BGM_CHORDS : BGM_CHORDS)[bar];
+    var stepDur = bgmStepDur();
+    var mel = (superMode ? SUPER_BGM_MELODY : BGM_MELODY)[bar][pos];
     if (mel) bgmNote(midiHz(mel), t0, stepDur * 0.92, "square", 0.032);
     var bassPattern = [0, 0, 12, 0, 7, 0, 12, 7];
     bgmNote(midiHz(chord.bass + bassPattern[pos]), t0, stepDur * 0.9, "triangle", 0.055);
     bgmNote(midiHz(chord.arp[pos % 4] + 12), t0, stepDur * 0.55, "triangle", 0.014);
-    if (bgmExcite) {
+    if (bgmExcite || superMode) {
       if (pos % 2 === 0) bgmKick(t0);
       else bgmHat(t0);
     }
   }
   function startBgm() {
-    if (!musicOn || !AC || bgmTimer) return;
+    if (!AC || bgmTimer) return;
     try {
       musicGain.gain.cancelScheduledValues(AC.currentTime);
       musicGain.gain.setTargetAtTime(1, AC.currentTime, 0.05);
       bgmNextTime = Math.max(bgmNextTime, AC.currentTime + 0.06);
       bgmTimer = setInterval(function () {
-        if (!musicOn || !AC) return;
+        if (!AC) return;
         while (bgmNextTime < AC.currentTime + 0.14) {
           bgmScheduleStep(bgmStep, bgmNextTime);
-          bgmNextTime += 60 / 132 / 2 / (bgmExcite ? 1.12 : 1);
+          bgmNextTime += bgmStepDur();
           bgmStep = (bgmStep + 1) % 32;
         }
       }, 30);
@@ -819,7 +939,7 @@
     if (document.hidden) {
       if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
       bgmNextTime = 0;
-    } else if (musicOn && AC) {
+    } else if (AC) {
       ensureAudio(); startBgm();
     }
   });
@@ -872,20 +992,22 @@
   function changeBet(sym, delta) {
     ensureAudio();
     if (spinning || collecting || slotOpen || win > 0) return;
+    var wasMarquee = marqueeOn;
     if (delta > 0) {
-      var room = Math.min(99 - bets[sym], credit - totalBet());
+      var room = Math.min(betCap() - bets[sym], credit - totalBet());
       if (room <= 0) {
         sfx.denied(); buzz(60);
-        setMsg(bets[sym] >= 99 ? SYMS[sym].name + " 已達上限 99" : "押注總額不可超過 CREDIT");
+        setMsg(bets[sym] >= betCap() ? SYMS[sym].name + " 已達上限 " + betCap() : "押注總額不可超過 CREDIT");
         return;
       }
       bets[sym] += Math.min(delta, room);
       sfx.bet(); buzz(15);
     } else {
-      if (bets[sym] <= 0) return;
+      if (bets[sym] <= 0) { if (wasMarquee) stopMarquee("押注中：總押注 " + fmt(totalBet()) + " 分，按 START 啟動"); return; }
       bets[sym] = Math.max(0, bets[sym] + delta);
       sfx.click(); buzz(15);
     }
+    if (wasMarquee || msg.textContent.indexOf("押注中：") === 0) setMsg("押注中：總押注 " + fmt(totalBet()) + " 分，按 START 啟動");
     refresh();
   }
 
@@ -921,21 +1043,18 @@
     $("btnUnit").querySelector(".en").textContent = "BET ×" + unit;
     $("btnClear").disabled = spinning || collecting || slotOpen || win > 0 || totalBet() === 0;
     var autoBtn = $("btnAuto");
-    autoBtn.disabled = collecting || slotOpen || (win > 0 && !autoOn);
+    autoBtn.disabled = slotBusy || settlementOpen || confirmOpen;
+    $("btnCash").disabled = spinning || collecting || slotOpen || settlementOpen || confirmOpen;
     autoBtn.classList.toggle("auto-on", autoOn);
     autoBtn.querySelector(".en").textContent = autoOn ? "STOP" : "AUTO SPIN";
     autoBtn.querySelector(".zh").textContent = autoOn ? "停止自動" : "自動";
-    $("btnMusic").textContent = "音樂" + (musicOn ? "開" : "關");
-    $("btnMusic").classList.toggle("on", musicOn);
-    $("btnSound").textContent = "音效" + (soundOn ? "開" : "關");
-    $("btnSound").classList.toggle("on", soundOn);
     /* LUCKY 連跑或拉霸轉動時，BGM 加打擊層並略加速 */
     bgmExcite = (inChain || freeRemaining > 0 || slotBusy) ? 1 : 0;
     /* 真正輸光：CREDIT 與 WIN 都為 0，且不在跑燈／連跑／拉霸流程中。
        CREDIT>0 只是不足支付目前押注時不算輸光，玩家自行減押或清除。 */
     var isBroke = credit === 0 && win === 0 && !spinning && !collecting && !slotOpen &&
       !inChain && freeRemaining === 0;
-    $("brokePanel").classList.toggle("open", isBroke);
+    $("brokePanel").classList.toggle("open", isBroke || settlementOpen);
     if (isBroke && !brokeShown) {
       brokeShown = true;
       autoOn = false;
@@ -944,7 +1063,11 @@
       autoBtn.classList.remove("auto-on");
       autoBtn.querySelector(".en").textContent = "AUTO SPIN";
       autoBtn.querySelector(".zh").textContent = "自動";
-      openLeaderboard(); /* 以本輪最高 CREDIT 結算雲端排行榜 */
+      settleKind = "broke";
+      $("brokeTitle").innerHTML = "輸光了！<br>重新開始";
+      $("brokeSub").textContent = "CREDIT 已歸零，按下按鈕補 1000 分再戰";
+      $("refillBtn").textContent = "重新開始 +1000";
+      openLeaderboard(peakCredit); /* 以本輪最高 CREDIT 結算雲端排行榜 */
     } else if (!isBroke) {
       brokeShown = false;
     }
@@ -1018,9 +1141,9 @@
   }
   /* 輸光當下結算：快照本輪最高，抓榜後決定是否顯示名稱輸入。
      抓不到榜只顯示無法載入，絕不擋重新開始／返回盒子。 */
-  function openLeaderboard() {
+  function openLeaderboard(score) {
     var round = ++lbRoundId;
-    lbScore = peakCredit;
+    lbScore = score;
     lbBoard = null;
     lbSubmitted = false;
     lbSubmitting = false;
@@ -1087,10 +1210,11 @@
   /* ---------------- 跑燈 ---------------- */
   function drawOutcome() {
     if (forcedOutcome) { var f = forcedOutcome; forcedOutcome = null; return f; }
+    var ws = superMode ? WEIGHTS_SUPER : WEIGHTS;
     var r = Math.random(), acc = 0;
-    for (var i = 0; i < WEIGHTS.length; i++) {
-      acc += WEIGHTS[i][1];
-      if (r < acc) return WEIGHTS[i][0];
+    for (var i = 0; i < ws.length; i++) {
+      acc += ws[i][1];
+      if (r < acc) return ws[i][0];
     }
     return "alien";
   }
@@ -1193,9 +1317,14 @@
     }
     inChain = false; grantedTotal = 0;
     if (win > 0) {
-      autoOn = false;
-      setMsg("WIN " + fmt(win) + "：按「收分」入袋，或「拉霸」拚倍率", true);
-      refresh();
+      if (autoOn) {
+        setMsg("WIN " + fmt(win) + "：AUTO 自動拉霸中…", true);
+        refresh();
+        autoSlotStep();
+      } else {
+        setMsg("WIN " + fmt(win) + "：按「收分」入袋，或「拉霸」拚倍率", true);
+        refresh();
+      }
     } else if (autoOn) {
       refresh();
       later(function () { if (autoOn && !spinning && win === 0) spinOnce(false); }, 600);
@@ -1225,8 +1354,16 @@
         credit = startCredit + amount; win = 0; slotCount = 0;
         if (credit > high) high = credit;
         collecting = false;
-        setMsg("押注保留中，按 START 再跑一把");
-        refresh();
+        if (!superMode && credit > SUPER_THRESHOLD) {
+          enterSuperMode(); /* 收分入袋破三萬：觸發超級狀態，AUTO 自動暫停 */
+        } else if (autoOn) {
+          setMsg("收分入袋，AUTO 繼續下一局");
+          refresh();
+          scheduleAutoSpin();
+        } else {
+          setMsg("押注保留中，按 START 再跑一把");
+          refresh();
+        }
       }
     }, 36);
   }
@@ -1331,6 +1468,8 @@
           updateSlotPanel();
         }, 1250);
         later(function () { takeScore(); }, 2100);
+      } else if (autoOn) {
+        autoSlotStep(); /* 中三連才追打 */
       }
     } else {
       var before = win;
@@ -1338,7 +1477,10 @@
       setSlotMsg("沒連成，獎勵減半 " + fmt(before) + " → " + fmt(win), false);
       sfx.lose(); buzz(180);
       updateSlotPanel(); refresh();
-      if (slotCount >= 3) {
+      if (autoOn && slotCount < 3) {
+        var seqM = autoSeq;
+        later(function () { if (autoOn && seqM === autoSeq && slotOpen && !slotBusy) takeScore(); }, 1100);
+      } else if (slotCount >= 3) {
         later(function () {
           setSlotMsg("連拉 3 次達上限，強制收分", false);
           updateSlotPanel();
@@ -1348,31 +1490,136 @@
     }
   }
 
+  /* ---------------- AUTO 完整循環 ---------------- */
+  function scheduleAutoSpin() {
+    var seq = autoSeq;
+    later(function () {
+      if (!autoOn || seq !== autoSeq || spinning || collecting || slotOpen || win > 0) return;
+      if (totalBet() <= 0 || credit < totalBet()) {
+        autoOn = false;
+        setMsg(credit < totalBet() ? "CREDIT 不足，AUTO 已停止" : "自動旋轉已停止");
+        refresh();
+        return;
+      }
+      spinOnce(false);
+    }, 650);
+  }
+  function autoSlotStep() {
+    var seq = autoSeq;
+    later(function () {
+      if (!autoOn || seq !== autoSeq || win <= 0 || spinning || collecting) return;
+      if (!slotOpen) openSlot();
+      later(function () {
+        if (!autoOn || seq !== autoSeq || !slotOpen || slotBusy || win <= 0 || slotCount >= 3) return;
+        spinSlot();
+      }, 750);
+    }, 650);
+  }
+  function stopAuto(msgText) {
+    autoOn = false;
+    autoSeq++; /* 作廢已排程的 AUTO 步驟 */
+    if (msgText) setMsg(msgText);
+    refresh();
+  }
+
+  /* ---------------- 超級小瑪莉 ---------------- */
+  function applySuperVisual() {
+    $("machine").classList.toggle("super-mode", superMode);
+    $("gameTitle").innerHTML = superMode
+      ? "超級小瑪莉<small>SUPER MARY</small>"
+      : "小瑪莉<small>SPACE MARY</small>";
+  }
+  function enterSuperMode() {
+    superMode = true;
+    if (autoOn) { autoOn = false; autoSeq++; } /* 觸發時 AUTO 自動暫停 */
+    applySuperVisual();
+    sfx.bigWin(); buzz([60, 60, 60, 60, 200]);
+    startSuperMarquee();
+    saveState();
+    refresh();
+  }
+  function exitSuperMode() {
+    superMode = false;
+    if (unit > 10) unit = 1;
+    BET_ORDER.forEach(function (k) { bets[k] = Math.min(99, bets[k]); });
+    applySuperVisual();
+  }
+
+  /* ---------------- 收錢回家 ---------------- */
+  function openCashConfirm() {
+    if (spinning || collecting || slotOpen || settlementOpen || confirmOpen) return;
+    confirmOpen = true;
+    var takeHome = credit + win;
+    var peak = Math.max(peakCredit, takeHome);
+    $("cashConfirmText").innerHTML =
+      "帶回 <b>" + fmt(takeHome) + "</b> 分<br>排行榜以本輪最高 <b>" + fmt(peak) + "</b> 分結算";
+    $("cashConfirmPanel").classList.add("open");
+    refresh();
+  }
+  function closeCashConfirm() {
+    confirmOpen = false;
+    $("cashConfirmPanel").classList.remove("open");
+    refresh();
+  }
+  function cashOut() {
+    closeCashConfirm();
+    stopMarquee();
+    if (autoOn) { autoOn = false; autoSeq++; }
+    var takeHome = credit + win; /* WIN 先入袋 */
+    if (takeHome > high) high = takeHome;
+    var peak = Math.max(peakCredit, takeHome);
+    settleKind = "cash";
+    settlementOpen = true;
+    $("brokeTitle").innerHTML = "收錢回家！";
+    $("brokeSub").textContent = "帶回 " + fmt(takeHome) + " 分，辛苦了";
+    $("refillBtn").textContent = "再玩一局";
+    sfx.coin(); buzz([50, 50, 120]);
+    /* 結算後重置，避免重複送分 */
+    credit = 1000; win = 0; slotCount = 0;
+    BET_ORDER.forEach(function (k) { bets[k] = 0; });
+    unit = 1;
+    exitSuperMode();
+    resetPlayTime();
+    peakCredit = 1000;
+    persistPeak();
+    saveState();
+    setMsg("收錢回家，結算中…");
+    refresh();
+    openLeaderboard(peak);
+  }
+
   /* ---------------- 按鈕 ---------------- */
   $("btnStart").addEventListener("click", function () {
     ensureAudio(); sfx.click();
+    stopMarquee();
     if (!spinning && win === 0 && !slotOpen) spinOnce(false);
   });
   $("btnUnit").addEventListener("click", function () {
     ensureAudio();
-    unit = unit === 1 ? 10 : 1;
+    unit = superMode ? (unit === 1 ? 10 : unit === 10 ? 100 : 1) : (unit === 1 ? 10 : 1);
     sfx.click();
-    setMsg("押注單位切換為 ×" + unit + "（點圖案加 " + unit + " 分）");
+    if (!marqueeOn) setMsg("押注單位切換為 ×" + unit + "（點圖案加 " + unit + " 分）");
     refresh();
   });
   $("btnTake").addEventListener("click", function () { ensureAudio(); takeScore(); });
   $("btnSlot").addEventListener("click", function () { ensureAudio(); openSlot(); });
   $("btnAuto").addEventListener("click", function () {
     ensureAudio();
+    stopMarquee();
     if (autoOn) {
-      autoOn = false; sfx.click(); setMsg("自動旋轉已停止"); refresh(); return;
+      sfx.click();
+      stopAuto(slotOpen ? null : "自動旋轉已停止");
+      if (slotOpen) setSlotMsg("AUTO 已停止，自己決定再拉或收分", false);
+      return;
     }
-    if (spinning || win > 0 || slotOpen) return;
-    if (totalBet() <= 0) { setMsg("先押注，才能開啟自動旋轉"); sfx.denied(); return; }
-    if (credit < totalBet()) { setMsg("CREDIT 不足，請減少押注或清除押注"); sfx.denied(); refresh(); return; }
-    autoOn = true; sfx.click(); setMsg("自動旋轉中，中獎會自動暫停");
+    if (slotBusy || settlementOpen || confirmOpen) return;
+    if (win <= 0 && !spinning && totalBet() <= 0) { setMsg("先押注，才能開啟自動旋轉"); sfx.denied(); return; }
+    if (win <= 0 && !spinning && credit < totalBet()) { setMsg("CREDIT 不足，請減少押注或清除押注"); sfx.denied(); refresh(); return; }
+    autoOn = true; autoSeq++; sfx.click();
+    setMsg("AUTO 自動中：自動下注・自動拉霸");
     refresh();
-    spinOnce(false);
+    if (win > 0 && !spinning && !collecting) autoSlotStep();
+    else if (!spinning && !collecting) spinOnce(false);
   });
   $("btnClear").addEventListener("click", function () {
     ensureAudio();
@@ -1381,17 +1628,9 @@
     sfx.click(); setMsg("押注已清除");
     refresh();
   });
-  $("btnMusic").addEventListener("click", function () {
-    musicOn = !musicOn;
-    if (musicOn) { ensureAudio(); startBgm(); }
-    else stopBgm();
-    refresh();
-  });
-  $("btnSound").addEventListener("click", function () {
-    soundOn = !soundOn;
-    if (soundOn) { ensureAudio(); sfx.click(); }
-    refresh();
-  });
+  $("btnCash").addEventListener("click", function () { ensureAudio(); sfx.click(); openCashConfirm(); });
+  $("cashConfirmNo").addEventListener("click", function () { ensureAudio(); sfx.click(); closeCashConfirm(); });
+  $("cashConfirmYes").addEventListener("click", function () { ensureAudio(); cashOut(); });
   $("btnHome").addEventListener("click", function () {
     settlePlayTime();
     saveState();
@@ -1403,6 +1642,14 @@
     lbRoundId++;
     lbSubmitted = false;
     lbSubmitting = false;
+    if (settleKind === "cash") {
+      settlementOpen = false;
+      sfx.coin(); buzz(60);
+      setMsg("新的一輪，CREDIT 1000，先押注再按 START", true);
+      refresh();
+      return;
+    }
+    exitSuperMode(); /* 輸光結束：解除超級狀態 */
     credit += 1000;
     resetPlayTime(); /* 輸光重新開始：遊玩時間歸零，拉霸機率回到全盛 */
     peakCredit = credit; /* 補分後重置本輪最高（輸光時 credit=0，故為 1000） */
@@ -1424,8 +1671,10 @@
   $("slotTake").addEventListener("click", function () { ensureAudio(); if (!slotBusy) takeScore(); });
 
   paintTrail();
+  applySuperVisual();
   refresh();
-  if (win > 0) setMsg("WIN " + fmt(win) + "：按「收分」入袋，或「拉霸」拚倍率", true);
+  if (superMode && credit > SUPER_THRESHOLD) startSuperMarquee();
+  else if (win > 0) setMsg("WIN " + fmt(win) + "：按「收分」入袋，或「拉霸」拚倍率", true);
 
   /* 試玩驗證用小鉤子（無畫面入口） */
   window.__spaceMary = {
@@ -1434,6 +1683,8 @@
                spinning: spinning, autoOn: autoOn, freeRemaining: freeRemaining,
                slotCount: slotCount, slotOpen: slotOpen, slotBusy: slotBusy,
                playSeconds: playSeconds, slotFactor: slotRateFactor(),
+               superMode: superMode, marqueeOn: marqueeOn, unit: unit, betCap: betCap(),
+               settleKind: settleKind, settlementOpen: settlementOpen, confirmOpen: confirmOpen,
                musicOn: musicOn, soundOn: soundOn, bgmPlaying: !!bgmTimer, bgmExcite: bgmExcite,
                brokeOpen: $("brokePanel").classList.contains("open"), currentPos: currentPos };
     },
@@ -1442,6 +1693,7 @@
     setCredit: function (n) { credit = n; refresh(); },
     setWin: function (n) { win = n; refresh(); },
     setPlaySeconds: function (n) { playSeconds = Math.max(0, Number(n) || 0); persistPlayTime(); },
+    mainRTP: mainRTP,
     slotTimeFactor: slotTimeFactor,
     slotScoreFactor: slotScoreFactor,
     slotEV: function (trials, factor) {
