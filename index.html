@@ -188,15 +188,16 @@
   .bet-mult { font-family: "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif; font-size: 11.5px; font-weight: 800; color: #fde68a; line-height: 1; text-shadow: 0 1px 2px #000; }
 
   /* ---------- 功能列 ---------- */
-  .func-row { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1.18fr; gap: 5px; align-items: stretch; }
+  .func-row { display: grid; grid-template-columns: 1fr .82fr .92fr 1.18fr 1.08fr; gap: 5px; align-items: stretch; }
+  #btnAuto .en { font-size: clamp(8px, 2.2vw, 9px); }
   .func-btn {
     min-height: 56px; border-radius: 10px; border: 2px solid #94a3b8;
     background: linear-gradient(180deg, #f1f5f9, #cbd5e1 55%, #94a3b8);
     box-shadow: 0 3px 0 #475569, inset 0 1px 0 #fff;
     color: #1e293b; font-weight: 900; line-height: 1.15; padding: 4px 2px;
   }
-  .func-btn .en { display: block; font-family: "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif; font-size: 9.5px; letter-spacing: 0; white-space: nowrap; }
-  .func-btn .zh { display: block; font-size: 14.5px; margin-top: 1px; }
+  .func-btn .en { display: block; font-family: "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif; font-size: clamp(8.5px, 2.3vw, 9.5px); letter-spacing: 0; white-space: nowrap; }
+  .func-btn .zh { display: block; font-size: clamp(12.5px, 3.6vw, 14.5px); margin-top: 1px; white-space: nowrap; }
   .func-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #475569; }
   .func-btn:disabled { opacity: .45; }
   .func-btn.attn { border-color: #facc15; background: linear-gradient(180deg, #fef9c3, #fde047 60%, #eab308); animation: attn .55s ease-in-out infinite alternate; }
@@ -209,11 +210,11 @@
     color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.55);
   }
   #btnStart .en { font-size: 14px; letter-spacing: 1px; }
-  #btnStart .zh { font-size: 13px; }
+  #btnStart .zh { font-size: clamp(11.5px, 3.3vw, 13px); }
   #btnStart:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #7f1d1d; }
   #btnStart:disabled { opacity: .5; }
 
-  .hint { text-align: center; font-size: 11px; color: #94a3b8; line-height: 1.2; }
+  .hint { text-align: center; font-size: 11px; color: #94a3b8; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* ---------- 底部列 ---------- */
   .bottom-bar {
@@ -284,6 +285,12 @@
   .slot-win { font-size: 15px; font-weight: 800; color: #e0e7ff; margin-top: 9px; }
   .slot-win b { font-family: "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif; color: #fde047; font-size: 19px; }
   .slot-msg { min-height: 26px; font-size: 14.5px; font-weight: 800; color: #fde68a; margin: 3px 0 7px; display: flex; align-items: center; justify-content: center; }
+  .slot-auto-btn {
+    width: 100%; min-height: 36px; margin: 0 0 7px; border-radius: 9px;
+    border: 1.5px solid #22d3ee; background: rgba(8,47,73,.72); color: #a5f3fc;
+    font-size: 13px; font-weight: 900; white-space: nowrap;
+  }
+  .slot-auto-btn:disabled { opacity: .42; border-color: #475569; color: #94a3b8; }
   .slot-msg.big { font-size: 25px; letter-spacing: 1px; color: #fde047; text-shadow: 0 0 14px rgba(253,224,71,.85); }
   .paytable {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
@@ -413,6 +420,53 @@
     box-shadow: 0 4px 0 #1e293b;
   }
 
+  /* ---------- AUTO SPIN 策略選單 ---------- */
+  .auto-menu-panel {
+    position: absolute; inset: 0; z-index: 27; display: none;
+    align-items: center; justify-content: center; padding: 18px;
+    background: rgba(2,4,16,.68);
+  }
+  .auto-menu-panel.open { display: flex; }
+  .auto-menu-card {
+    width: min(94%, 350px); max-height: 100%; overflow-y: auto;
+    padding: 16px 14px 14px; border-radius: 18px; text-align: center;
+    background: linear-gradient(180deg, #1e1b4b, #0f0a2e);
+    border: 2.5px solid #22d3ee;
+    box-shadow: 0 0 32px rgba(34,211,238,.45), 0 16px 38px rgba(0,0,0,.75);
+  }
+  .auto-menu-title {
+    font-size: 21px; font-weight: 900; letter-spacing: 2px; color: #a5f3fc;
+    text-shadow: 0 0 12px rgba(103,232,249,.8), 0 2px 4px #000;
+  }
+  .auto-menu-sub { margin: 3px 0 6px; font-size: 12.5px; font-weight: 700; color: #c7d2fe; }
+  .auto-opt {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    min-height: 58px; margin-top: 8px; padding: 9px 12px; border-radius: 12px;
+    border: 1.5px solid #155e75; background: rgba(8,47,73,.55);
+    color: #e0f2fe; text-align: left;
+  }
+  .auto-opt:active { transform: translateY(1px); }
+  .auto-opt .auto-opt-check {
+    flex: none; width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid #22d3ee; color: transparent;
+    font-size: 16px; font-weight: 900; line-height: 22px; text-align: center;
+  }
+  .auto-opt .auto-opt-text { flex: 1 1 auto; min-width: 0; }
+  .auto-opt .auto-opt-text b { display: block; font-size: 16.5px; line-height: 1.25; }
+  .auto-opt .auto-opt-text small { display: block; margin-top: 1px; font-size: 12px; font-weight: 700; line-height: 1.35; color: #a5b4fc; }
+  .auto-opt.selected {
+    border-color: #22d3ee; background: rgba(8,145,178,.38);
+    box-shadow: 0 0 14px rgba(34,211,238,.55), inset 0 0 10px rgba(34,211,238,.25);
+  }
+  .auto-opt.selected .auto-opt-check { background: #22d3ee; color: #083344; }
+  .auto-opt.selected .auto-opt-text small { color: #cffafe; }
+  #autoMenuCancel {
+    width: 100%; min-height: 48px; margin-top: 12px; border-radius: 11px;
+    border: 2px solid #64748b; color: #e2e8f0; font-size: 15.5px; font-weight: 900;
+    background: linear-gradient(180deg, #475569, #334155);
+    box-shadow: 0 3px 0 #1e293b;
+  }
+
   @media (max-height: 700px) {
     .bet-btn { height: 48px; }
     .func-btn { min-height: 48px; }
@@ -472,6 +526,7 @@
     </div>
     <div class="slot-win">目前 WIN <b id="slotWin">0</b> · 已拉 <span id="slotCount">0</span>/3</div>
     <div class="slot-msg" id="slotMsg">把 WIN 拿去拉霸拚倍率！</div>
+    <button class="slot-auto-btn" id="slotAutoStop" type="button" disabled>AUTO 未開啟</button>
     <div class="paytable" id="paytable"></div>
     <button class="slot-spin-btn" id="slotSpin" type="button">拉霸！</button>
     <button class="slot-take" id="slotTake" type="button">收分入袋</button>
@@ -503,6 +558,30 @@
         <button id="cashConfirmNo" type="button">繼續玩</button>
         <button id="cashConfirmYes" type="button">確定收錢</button>
       </div>
+    </div>
+  </div>
+
+  <div class="auto-menu-panel" id="autoMenuPanel" role="dialog" aria-label="AUTO SPIN 策略">
+    <div class="auto-menu-card">
+      <div class="auto-menu-title">AUTO SPIN 策略</div>
+      <div class="auto-menu-sub">選擇後立即開始自動</div>
+      <button class="auto-opt" type="button" data-strategy="none" aria-pressed="false">
+        <span class="auto-opt-check">✓</span>
+        <span class="auto-opt-text"><b>不拉霸</b><small>中獎 WIN 直接收分入袋，完全不開拉霸</small></span>
+      </button>
+      <button class="auto-opt" type="button" data-strategy="once" aria-pressed="false">
+        <span class="auto-opt-check">✓</span>
+        <span class="auto-opt-text"><b>一次中獎就停</b><small>自動拉霸只拉 1 次，拉完就收分，不追打</small></span>
+      </button>
+      <button class="auto-opt" type="button" data-strategy="full" aria-pressed="false">
+        <span class="auto-opt-check">✓</span>
+        <span class="auto-opt-text"><b>拉滿三次</b><small>不管中沒中，自動拉滿 3 次才收分</small></span>
+      </button>
+      <button class="auto-opt" type="button" data-strategy="chase" aria-pressed="false">
+        <span class="auto-opt-check">✓</span>
+        <span class="auto-opt-text"><b>中三連追打、沒中收分</b><small>中三連才追打，沒連成就收分（最多 3 次）</small></span>
+      </button>
+      <button id="autoMenuCancel" type="button">取消</button>
     </div>
   </div>
 </div>
@@ -589,16 +668,35 @@
     return SYMS[sym].name;
   }
 
-  /* 拉霸：先抽結果再決定停格（outcome-first），基礎三連機率：
-     蘋果 12% ×5、西瓜 5% ×10、星星 1.5% ×50、777 0.8% ×100，未連成減半。
+  /* 拉霸：先抽結果再決定停格（outcome-first），未連成 WIN 減半、最多 3 拉。
+     平常狀態基礎三連機率：蘋果 12% ×5、西瓜 5% ×10、星星 1.5% ×50、777 0.8% ×100，
      實際連成率再乘機率係數（依累積遊玩時間衰減＋持有分數，見 slotRateFactor）。
+     超級狀態改用專屬三連機率表 superTriple（常中小獎、大獎稀有）：
+     蘋果 3% ×5、西瓜 1% ×10、星星 0.2% ×50、777 0.05% ×100，總 4.25%，
+     再同乘金額衰減係數 superSlotFactor(CREDIT+WIN)：手裡錢越多越難中，
+     錨點線性插值（≤30,000→1.0、60,000→0.75、100,000→0.55、≥150,000→0.4 鎖底），
+     連續漸變不分段、無斷崖。每拉期望值約 0.88（3 萬）→0.78（6 萬）→0.71（10 萬）→0.65（15 萬+）。
      display 為未連成時各輪圖案分佈（蘋果常見、777 少見），只影響畫面不影響機率。 */
   var SLOT_SYMS = [
-    { sym: "seven", mult: 100, triple: 0.008, display: 0.10 },
-    { sym: "star",  mult: 50,  triple: 0.015, display: 0.15 },
-    { sym: "melon", mult: 10,  triple: 0.05,  display: 0.30 },
-    { sym: "apple", mult: 5,   triple: 0.12,  display: 0.45 }
+    { sym: "seven", mult: 100, triple: 0.008, superTriple: 0.0005, display: 0.10 },
+    { sym: "star",  mult: 50,  triple: 0.015, superTriple: 0.002,  display: 0.15 },
+    { sym: "melon", mult: 10,  triple: 0.05,  superTriple: 0.01,   display: 0.30 },
+    { sym: "apple", mult: 5,   triple: 0.12,  superTriple: 0.03,   display: 0.45 }
   ];
+  /* 超級拉霸金額衰減：以 CREDIT+WIN 總額查錨點、錨點間線性插值 */
+  var SUPER_SLOT_ANCHORS = [[30000, 1.0], [60000, 0.75], [100000, 0.55], [150000, 0.4]];
+  function superSlotFactor(total) {
+    var t = Math.max(0, Number(total) || 0);
+    if (t <= SUPER_SLOT_ANCHORS[0][0]) return SUPER_SLOT_ANCHORS[0][1];
+    for (var i = 1; i < SUPER_SLOT_ANCHORS.length; i++) {
+      if (t <= SUPER_SLOT_ANCHORS[i][0]) {
+        var x0 = SUPER_SLOT_ANCHORS[i - 1][0], y0 = SUPER_SLOT_ANCHORS[i - 1][1];
+        var x1 = SUPER_SLOT_ANCHORS[i][0], y1 = SUPER_SLOT_ANCHORS[i][1];
+        return y0 + (y1 - y0) * (t - x0) / (x1 - x0);
+      }
+    }
+    return SUPER_SLOT_ANCHORS[SUPER_SLOT_ANCHORS.length - 1][1]; /* ≥150,000 鎖底 0.4 */
+  }
   function slotMult(sym) {
     for (var i = 0; i < SLOT_SYMS.length; i++) if (SLOT_SYMS[i].sym === sym) return SLOT_SYMS[i].mult;
     return 0;
@@ -614,11 +712,22 @@
     }
     return exclude === "apple" ? "melon" : "apple";
   }
-  function drawSlotResults(factor) {
-    if (typeof factor !== "number" || !isFinite(factor)) factor = slotRateFactor();
+  function drawSlotResults(factor, superTotal) {
+    /* 未指定係數時：超級狀態用專屬表 superTriple × 金額衰減係數抽獎，
+       係數以拉霸當下 CREDIT+WIN 重算（追打時 WIN 變大、係數跟著微降）；
+       平常狀態維持原衰減係數。明確傳入 factor 時一律用平常基礎率×係數（驗證用）；
+       傳入 superTotal 時用超級表 × 該總額的衰減係數（驗證用）。 */
+    var useSuperTable = false, superFactor = 1;
+    if (typeof superTotal === "number" && isFinite(superTotal)) {
+      useSuperTable = true;
+      superFactor = superSlotFactor(superTotal);
+    } else if (typeof factor !== "number" || !isFinite(factor)) {
+      if (superMode) { useSuperTable = true; superFactor = superSlotFactor(credit + win); }
+      else factor = slotRateFactor();
+    }
     var r = Math.random(), acc = 0, i;
     for (i = 0; i < SLOT_SYMS.length; i++) {
-      acc += SLOT_SYMS[i].triple * factor;
+      acc += useSuperTable ? SLOT_SYMS[i].superTriple * superFactor : SLOT_SYMS[i].triple * factor;
       if (r < acc) return [SLOT_SYMS[i].sym, SLOT_SYMS[i].sym, SLOT_SYMS[i].sym];
     }
     /* 未連成：自然分佈產生三輪，若湊成三連則第三輪重抽成不同圖案（保留兩同 near-miss） */
@@ -635,6 +744,30 @@
   var autoOn = false, soundOn = true, musicOn = true; /* 音樂音效常開，無開關 */
   var superMode = false, marqueeOn = false, autoSeq = 0;
   var settleKind = "broke", settlementOpen = false, confirmOpen = false;
+  /* AUTO SPIN 策略：none 不拉霸／once 拉一次就收分／full 拉滿三次／chase 中三連追打、沒中收分 */
+  var AUTO_STRATEGIES = {
+    none:  { label: "不拉霸" },
+    once:  { label: "拉一次" },
+    full:  { label: "拉滿三次" },
+    chase: { label: "追打" }
+  };
+  var AUTO_STRATEGY_KEY = "space_mary_auto_strategy";
+  var autoStrategy = "chase", autoMenuOpen = false;
+  try {
+    var savedStrategy = localStorage.getItem(AUTO_STRATEGY_KEY);
+    if (savedStrategy && Object.prototype.hasOwnProperty.call(AUTO_STRATEGIES, savedStrategy)) {
+      autoStrategy = savedStrategy;
+    }
+  } catch (e) {}
+  function persistAutoStrategy() {
+    try { localStorage.setItem(AUTO_STRATEGY_KEY, autoStrategy); } catch (e) {}
+  }
+  function syncAutoBtn() {
+    var b = $("btnAuto");
+    b.classList.toggle("auto-on", autoOn);
+    b.querySelector(".en").textContent = "AUTO・" + AUTO_STRATEGIES[autoStrategy].label;
+    b.querySelector(".zh").textContent = autoOn ? "停止自動" : "自動";
+  }
   var SUPER_THRESHOLD = 30000;
   function betCap() { return superMode ? 999 : 99; }
   var freeRemaining = 0, grantedTotal = 0, inChain = false;
@@ -706,7 +839,9 @@
   }
   function slotScoreFactor(total) { return total > 10000 ? 0.8 : 1; }
   function slotRateFactor() {
-    if (superMode) return 0.08; /* 超級狀態拉霸機率鎖最低 */
+    /* 超級狀態回金額衰減係數（乘在專屬表 superTriple 上）；
+       平常狀態回時間衰減 × 破萬係數（乘在基礎率 triple 上），兩者不混用 */
+    if (superMode) return superSlotFactor(credit + win);
     return slotTimeFactor(playSeconds) * slotScoreFactor(credit + win);
   }
   function persistPlayTime() {
@@ -1043,11 +1178,9 @@
     $("btnUnit").querySelector(".en").textContent = "BET ×" + unit;
     $("btnClear").disabled = spinning || collecting || slotOpen || win > 0 || totalBet() === 0;
     var autoBtn = $("btnAuto");
-    autoBtn.disabled = slotBusy || settlementOpen || confirmOpen;
-    $("btnCash").disabled = spinning || collecting || slotOpen || settlementOpen || confirmOpen;
-    autoBtn.classList.toggle("auto-on", autoOn);
-    autoBtn.querySelector(".en").textContent = autoOn ? "STOP" : "AUTO SPIN";
-    autoBtn.querySelector(".zh").textContent = autoOn ? "停止自動" : "自動";
+    autoBtn.disabled = slotBusy || settlementOpen || confirmOpen || autoMenuOpen;
+    $("btnCash").disabled = spinning || collecting || slotOpen || settlementOpen || confirmOpen || autoMenuOpen;
+    syncAutoBtn();
     /* LUCKY 連跑或拉霸轉動時，BGM 加打擊層並略加速 */
     bgmExcite = (inChain || freeRemaining > 0 || slotBusy) ? 1 : 0;
     /* 真正輸光：CREDIT 與 WIN 都為 0，且不在跑燈／連跑／拉霸流程中。
@@ -1060,9 +1193,7 @@
       autoOn = false;
       setMsg("輸光了！重新開始");
       /* autoOn 剛被關閉，同步自動鈕外觀（避免遞迴 refresh） */
-      autoBtn.classList.remove("auto-on");
-      autoBtn.querySelector(".en").textContent = "AUTO SPIN";
-      autoBtn.querySelector(".zh").textContent = "自動";
+      syncAutoBtn();
       settleKind = "broke";
       $("brokeTitle").innerHTML = "輸光了！<br>重新開始";
       $("brokeSub").textContent = "CREDIT 已歸零，按下按鈕補 1000 分再戰";
@@ -1317,7 +1448,14 @@
     }
     inChain = false; grantedTotal = 0;
     if (win > 0) {
-      if (autoOn) {
+      if (autoOn && autoStrategy === "none") {
+        setMsg("WIN " + fmt(win) + "：AUTO 不拉霸，直接收分", true);
+        refresh();
+        var seqNone = autoSeq;
+        later(function () {
+          if (autoOn && seqNone === autoSeq && win > 0 && !spinning && !collecting && !slotOpen) takeScore();
+        }, 900);
+      } else if (autoOn) {
         setMsg("WIN " + fmt(win) + "：AUTO 自動拉霸中…", true);
         refresh();
         autoSlotStep();
@@ -1406,9 +1544,11 @@
   function updateSlotPanel() {
     $("slotWin").textContent = fmt(win);
     $("slotCount").textContent = slotCount;
-    $("slotSpin").disabled = slotBusy || win <= 0 || slotCount >= 3;
+    $("slotSpin").disabled = slotBusy || win <= 0 || slotCount >= 3 || autoOn;
     $("slotSpin").textContent = slotCount === 0 ? "拉霸！" : "再拉一次！";
-    $("slotTake").disabled = slotBusy;
+    $("slotTake").disabled = slotBusy || autoOn;
+    $("slotAutoStop").disabled = !autoOn;
+    $("slotAutoStop").textContent = autoOn ? "AUTO 進行中：點此停止" : "AUTO 未開啟";
   }
   function spinSlot() {
     if (!slotOpen || slotBusy || win <= 0 || slotCount >= 3) return;
@@ -1468,8 +1608,13 @@
           updateSlotPanel();
         }, 1250);
         later(function () { takeScore(); }, 2100);
+      } else if (autoOn && autoStrategy === "once") {
+        var seqOnce = autoSeq;
+        later(function () {
+          if (autoOn && seqOnce === autoSeq && slotOpen && !slotBusy) takeScore();
+        }, 1250); /* 拉一次就停：中三連也不追打，拉完收分 */
       } else if (autoOn) {
-        autoSlotStep(); /* 中三連才追打 */
+        autoSlotStep(); /* 追打／拉滿三次：中三連繼續拉 */
       }
     } else {
       var before = win;
@@ -1477,7 +1622,9 @@
       setSlotMsg("沒連成，獎勵減半 " + fmt(before) + " → " + fmt(win), false);
       sfx.lose(); buzz(180);
       updateSlotPanel(); refresh();
-      if (autoOn && slotCount < 3) {
+      if (autoOn && autoStrategy === "full" && slotCount < 3) {
+        autoSlotStep(); /* 拉滿三次：沒連成也繼續拉 */
+      } else if (autoOn && slotCount < 3) {
         var seqM = autoSeq;
         later(function () { if (autoOn && seqM === autoSeq && slotOpen && !slotBusy) takeScore(); }, 1100);
       } else if (slotCount >= 3) {
@@ -1519,6 +1666,56 @@
     autoOn = false;
     autoSeq++; /* 作廢已排程的 AUTO 步驟 */
     if (msgText) setMsg(msgText);
+    if (slotOpen) updateSlotPanel();
+    refresh();
+  }
+  function startAuto(strategy) {
+    if (!Object.prototype.hasOwnProperty.call(AUTO_STRATEGIES, strategy)) strategy = "chase";
+    autoStrategy = strategy;
+    persistAutoStrategy();
+    stopMarquee();
+    if (win <= 0 && !spinning && totalBet() <= 0) {
+      setMsg("先押注，才能開啟自動旋轉"); sfx.denied(); refresh(); return;
+    }
+    if (win <= 0 && !spinning && credit < totalBet()) {
+      setMsg("CREDIT 不足，請減少押注或清除押注"); sfx.denied(); refresh(); return;
+    }
+    autoOn = true; autoSeq++; sfx.click();
+    var autoMsgs = {
+      none: "AUTO 自動中：不拉霸，中獎直接收分",
+      once: "AUTO 自動中：拉霸一次就收分",
+      full: "AUTO 自動中：拉滿三次才收分",
+      chase: "AUTO 自動中：中三連追打、沒中收分"
+    };
+    setMsg(autoMsgs[autoStrategy]);
+    if (slotOpen) updateSlotPanel();
+    refresh();
+    if (win > 0 && !spinning && !collecting) {
+      if (autoStrategy === "none") takeScore(); /* 不開拉霸面板，直接收分 */
+      else autoSlotStep();
+    } else if (!spinning && !collecting) {
+      spinOnce(false);
+    }
+  }
+  function renderAutoMenu() {
+    var opts = document.querySelectorAll(".auto-opt");
+    for (var i = 0; i < opts.length; i++) {
+      var isSel = opts[i].getAttribute("data-strategy") === autoStrategy;
+      opts[i].classList.toggle("selected", isSel);
+      opts[i].setAttribute("aria-pressed", isSel ? "true" : "false");
+    }
+  }
+  function openAutoMenu() {
+    if (autoOn || slotBusy || settlementOpen || confirmOpen) return;
+    autoMenuOpen = true;
+    renderAutoMenu();
+    $("autoMenuPanel").classList.add("open");
+    sfx.click();
+    refresh();
+  }
+  function closeAutoMenu() {
+    autoMenuOpen = false;
+    $("autoMenuPanel").classList.remove("open");
     refresh();
   }
 
@@ -1605,21 +1802,31 @@
   $("btnSlot").addEventListener("click", function () { ensureAudio(); openSlot(); });
   $("btnAuto").addEventListener("click", function () {
     ensureAudio();
-    stopMarquee();
     if (autoOn) {
       sfx.click();
       stopAuto(slotOpen ? null : "自動旋轉已停止");
       if (slotOpen) setSlotMsg("AUTO 已停止，自己決定再拉或收分", false);
       return;
     }
-    if (slotBusy || settlementOpen || confirmOpen) return;
-    if (win <= 0 && !spinning && totalBet() <= 0) { setMsg("先押注，才能開啟自動旋轉"); sfx.denied(); return; }
-    if (win <= 0 && !spinning && credit < totalBet()) { setMsg("CREDIT 不足，請減少押注或清除押注"); sfx.denied(); refresh(); return; }
-    autoOn = true; autoSeq++; sfx.click();
-    setMsg("AUTO 自動中：自動下注・自動拉霸");
-    refresh();
-    if (win > 0 && !spinning && !collecting) autoSlotStep();
-    else if (!spinning && !collecting) spinOnce(false);
+    openAutoMenu();
+  });
+  (function () {
+    var opts = document.querySelectorAll(".auto-opt");
+    for (var i = 0; i < opts.length; i++) {
+      opts[i].addEventListener("click", function () {
+        ensureAudio();
+        var strategy = this.getAttribute("data-strategy");
+        autoMenuOpen = false;
+        $("autoMenuPanel").classList.remove("open");
+        startAuto(strategy);
+      });
+    }
+  })();
+  $("autoMenuCancel").addEventListener("click", function () {
+    ensureAudio(); sfx.click(); closeAutoMenu();
+  });
+  $("autoMenuPanel").addEventListener("click", function (e) {
+    if (e.target === this) { ensureAudio(); sfx.click(); closeAutoMenu(); }
   });
   $("btnClear").addEventListener("click", function () {
     ensureAudio();
@@ -1667,8 +1874,15 @@
       if (ev === "keydown" && e.key === "Enter") { e.preventDefault(); submitLeaderboard(); }
     });
   });
-  $("slotSpin").addEventListener("click", function () { ensureAudio(); spinSlot(); });
-  $("slotTake").addEventListener("click", function () { ensureAudio(); if (!slotBusy) takeScore(); });
+  $("slotSpin").addEventListener("click", function () { ensureAudio(); if (!autoOn) spinSlot(); });
+  $("slotTake").addEventListener("click", function () { ensureAudio(); if (!slotBusy && !autoOn) takeScore(); });
+  $("slotAutoStop").addEventListener("click", function () {
+    ensureAudio();
+    if (!autoOn) return;
+    stopAuto(null);
+    setSlotMsg("AUTO 已停止，自己決定再拉或收分", false);
+    updateSlotPanel();
+  });
 
   paintTrail();
   applySuperVisual();
@@ -1680,8 +1894,9 @@
   window.__spaceMary = {
     state: function () {
       return { credit: credit, win: win, high: high, peakCredit: peakCredit, lbScore: lbScore, lbSubmitted: lbSubmitted, totalBet: totalBet(), bets: JSON.parse(JSON.stringify(bets)),
-               spinning: spinning, autoOn: autoOn, freeRemaining: freeRemaining,
+               spinning: spinning, autoOn: autoOn, autoStrategy: autoStrategy, autoMenuOpen: autoMenuOpen, freeRemaining: freeRemaining,
                slotCount: slotCount, slotOpen: slotOpen, slotBusy: slotBusy,
+               slotRates: SLOT_SYMS.map(function (x) { return { sym: x.sym, mult: x.mult, triple: x.triple, superTriple: x.superTriple }; }),
                playSeconds: playSeconds, slotFactor: slotRateFactor(),
                superMode: superMode, marqueeOn: marqueeOn, unit: unit, betCap: betCap(),
                settleKind: settleKind, settlementOpen: settlementOpen, confirmOpen: confirmOpen,
@@ -1696,6 +1911,7 @@
     mainRTP: mainRTP,
     slotTimeFactor: slotTimeFactor,
     slotScoreFactor: slotScoreFactor,
+    superSlotFactor: superSlotFactor,
     slotEV: function (trials, factor) {
       var total = 0;
       for (var i = 0; i < trials; i++) {
@@ -1703,6 +1919,31 @@
         total += (res[0] === res[1] && res[1] === res[2]) ? slotMult(res[0]) : 0.5;
       }
       return total / trials;
+    },
+    /* 依目前狀態（超級用專屬表×金額衰減／平常衰減係數）模擬拉霸，統計各三連次數與每拉期望值 */
+    slotStats: function (trials) {
+      var counts = { apple: 0, melon: 0, star: 0, seven: 0, none: 0 }, total = 0;
+      for (var i = 0; i < trials; i++) {
+        var res = drawSlotResults();
+        if (res[0] === res[1] && res[1] === res[2]) { counts[res[0]]++; total += slotMult(res[0]); }
+        else { counts.none++; total += 0.5; }
+      }
+      counts.trials = trials;
+      counts.ev = total / trials;
+      return counts;
+    },
+    /* 以指定 CREDIT+WIN 總額模擬超級拉霸（不動目前狀態），驗證錨點機率與期望值 */
+    superSlotStats: function (trials, totalAmount) {
+      var counts = { apple: 0, melon: 0, star: 0, seven: 0, none: 0 }, total = 0;
+      for (var i = 0; i < trials; i++) {
+        var res = drawSlotResults(undefined, totalAmount);
+        if (res[0] === res[1] && res[1] === res[2]) { counts[res[0]]++; total += slotMult(res[0]); }
+        else { counts.none++; total += 0.5; }
+      }
+      counts.trials = trials;
+      counts.factor = superSlotFactor(totalAmount);
+      counts.ev = total / trials;
+      return counts;
     }
   };
 })();
